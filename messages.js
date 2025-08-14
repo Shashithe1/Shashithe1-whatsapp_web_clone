@@ -1,0 +1,27 @@
+const express = require('express');
+const router = express.Router();
+const Message = require('../models/Message');
+
+// Get all messages
+router.get('/', async (req, res) => {
+  try {
+    const messages = await Message.find().sort({ timestamp: 1 }); // oldest first
+    res.json(messages);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Add a new message
+router.post('/', async (req, res) => {
+  const { sender, text } = req.body;
+  try {
+    const newMessage = new Message({ sender, text });
+    await newMessage.save();
+    res.status(201).json(newMessage);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+module.exports = router;
